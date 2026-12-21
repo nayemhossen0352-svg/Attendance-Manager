@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>উপস্থিতি খাতা</title>
+  <style>
+:root {
+  --bg: #f4f6f5;
+  --panel: #ffffff;
+  --fg: #1c2a26;
+  --muted: #5d6d67;
+  --line: #dbe3df;
+  --accent: #1f6f5b;
+  --accent-fg: #ffffff;
+  --present: #1f7a4d;
+  --present-bg: #e3f4ea;
+  --absent: #b3392f;
+  --absent-bg: #fbe8e6;
+  --pending: #8a6d1f;
+  --pending-bg: #f7f0da;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12191a;
+    --panel: #1a2426;
+    --fg: #e6efec;
+    --muted: #9bb0a9;
+    --line: #2c3a3c;
+    --accent: #4fb89a;
+    --accent-fg: #0c1a16;
+    --present: #6fd19a;
+    --present-bg: #1b3328;
+    --absent: #f08a80;
+    --absent-bg: #3a1f1d;
+    --pending: #e2c571;
+    --pending-bg: #35300f;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: "Noto Sans Bengali", "Kalpurush", "SolaimanLipi", "Segoe UI", system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+.wrap {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  display: grid;
+  gap: 18px;
+}
+
+.top h1 { margin: 0; font-size: 1.9rem; }
+.sub { margin: 0; color: var(--muted); font-size: .95rem; }
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.controls { display: flex; flex-wrap: wrap; gap: 16px; }
+.field { display: grid; gap: 6px; min-width: 0; }
+.field.grow { flex: 1 1 280px; }
+.field label { font-size: .85rem; color: var(--muted); font-weight: 600; }
+.row { display: flex; gap: 8px; }
+.row input { flex: 1; min-width: 0; }
+
+input[type="text"], input[type="date"] {
+  font: inherit;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--fg);
+}
+input:focus-visible, button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.btn {
+  font: inherit;
+  cursor: pointer;
+  padding: 9px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--fg);
+}
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+.btn.small { padding: 5px 11px; font-size: .85rem; }
+.btn.danger { color: var(--absent); }
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.stat {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  display: grid;
+  gap: 2px;
+}
+.stat .num { font-size: 1.8rem; font-weight: 700; line-height: 1.1; }
+.stat .lbl { font-size: .8rem; color: var(--muted); }
+.stat.present { background: var(--present-bg); border-color: transparent; }
+.stat.present .num { color: var(--present); }
+.stat.absent { background: var(--absent-bg); border-color: transparent; }
+.stat.absent .num { color: var(--absent); }
+.stat.pending { background: var(--pending-bg); border-color: transparent; }
+.stat.pending .num { color: var(--pending); }
+
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.panel-head h2 { margin: 0; font-size: 1.15rem; }
+.bulk { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  border-left-width: 5px;
+}
+.item.P { border-left-color: var(--present); }
+.item.A { border-left-color: var(--absent); }
+.item .name { flex: 1 1 140px; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.item .btns { display: flex; gap: 6px; }
+
+.mark {
+  font: inherit;
+  font-size: .85rem;
+  cursor: pointer;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+}
+.mark.p.on { background: var(--present); color: var(--panel); border-color: var(--present); }
+.mark.a.on { background: var(--absent); color: var(--panel); border-color: var(--absent); }
+.del {
+  font: inherit;
+  cursor: pointer;
+  background: none;
+  border: none;
+  color: var(--muted);
+  padding: 4px 8px;
+  font-size: 1.1rem;
+}
+.del:hover { color: var(--absent); }
+
+.empty { color: var(--muted); margin: 8px 0 0; }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+th { font-size: .8rem; color: var(--muted); font-weight: 600; }
+td.p { color: var(--present); font-weight: 600; }
+td.a { color: var(--absent); font-weight: 600; }
+
+.dates-title { margin: 18px 0 8px; font-size: .95rem; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  font: inherit;
+  font-size: .85rem;
+  cursor: pointer;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--fg);
+}
+.chip.active { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+
+.foot { text-align: center; color: var(--muted); font-size: .8rem; margin: 0; }
+
+@media (max-width: 560px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="top">
+      <h1>উপস্থিতি খাতা</h1>
+      <p class="sub">Attendance Manager</p>
+    </header>
+
+    <section class="panel controls">
+      <div class="field">
+        <label for="dateInput">তারিখ নির্বাচন</label>
+        <input type="date" id="dateInput">
+      </div>
+      <form id="addForm" class="field grow" autocomplete="off">
+        <label for="nameInput">নাম যোগ করুন</label>
+        <div class="row">
+          <input type="text" id="nameInput" placeholder="যেমন: রহিম উদ্দিন" maxlength="60">
+          <button type="submit" class="btn primary">যোগ করুন</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="stats" aria-live="polite">
+      <div class="stat"><span class="num" id="totalCount">0</span><span class="lbl">মোট নাম</span></div>
+      <div class="stat present"><span class="num" id="presentCount">0</span><span class="lbl">মোট উপস্থিত</span></div>
+      <div class="stat absent"><span class="num" id="absentCount">0</span><span class="lbl">মোট অনুপস্থিত</span></div>
+      <div class="stat pending"><span class="num" id="pendingCount">0</span><span class="lbl">চিহ্নিত হয়নি</span></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2 id="listTitle">আজকের হাজিরা</h2>
+        <div class="bulk">
+          <button class="btn small" id="allPresent" type="button">সবাই উপস্থিত</button>
+          <button class="btn small" id="allAbsent" type="button">সবাই অনুপস্থিত</button>
+        </div>
+      </div>
+      <ul id="list" class="list"></ul>
+      <p id="emptyMsg" class="empty" hidden>এখনও কোনো নাম যোগ করা হয়নি। উপরে নাম লিখে যোগ করুন।</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>সংরক্ষিত রেকর্ড</h2>
+        <button class="btn small danger" id="clearAll" type="button">সব মুছুন</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>নাম</th><th>উপস্থিত</th><th>অনুপস্থিত</th><th>হার</th></tr>
+          </thead>
+          <tbody id="recordBody"></tbody>
+        </table>
+      </div>
+      <p id="recordEmpty" class="empty" hidden>কোনো রেকর্ড নেই।</p>
+      <h3 class="dates-title">যেসব তারিখে হাজিরা নেওয়া হয়েছে</h3>
+      <div id="dateChips" class="chips"></div>
+    </section>
+
+    <p class="foot">সব তথ্য এই ব্রাউজারেই সংরক্ষিত হয়।</p>
+  </main>
+  <script>
+(function () {
+  var KEY = "attendance-manager-v1";
+  var state = { students: [], records: {} };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var dateInput = $("dateInput");
+  var nameInput = $("nameInput");
+
+  // বাংলা সংখ্যা
+  var bn = ["০","১","২","৩","৪","৫","৬","৭","৮","৯"];
+  function toBn(n) {
+    return String(n).replace(/\d/g, function (d) { return bn[d]; });
+  }
+
+  function today() {
+    var d = new Date();
+    var m = String(d.getMonth() + 1).padStart(2, "0");
+    var day = String(d.getDate()).padStart(2, "0");
+    return d.getFullYear() + "-" + m + "-" + day;
+  }
+
+  function formatDate(iso) {
+    var p = iso.split("-");
+    var d = new Date(+p[0], +p[1] - 1, +p[2]);
+    return d.toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric", weekday: "long" });
+  }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var data = JSON.parse(raw);
+        if (data && Array.isArray(data.students) && data.records) state = data;
+      }
+    } catch (e) {}
+  }
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function currentDate() { return dateInput.value || today(); }
+
+  function dayRecord(date) {
+    if (!state.records[date]) state.records[date] = {};
+    return state.records[date];
+  }
+
+  function setStatus(id, status) {
+    var rec = dayRecord(currentDate());
+    if (rec[id] === status) delete rec[id];
+    else rec[id] = status;
+    cleanup(currentDate());
+    save();
+    render();
+  }
+
+  function cleanup(date) {
+    if (state.records[date] && !Object.keys(state.records[date]).length) delete state.records[date];
+  }
+
+  function addStudent(name) {
+    name = name.trim();
+    if (!name) return;
+    var exists = state.students.some(function (s) { return s.name.toLowerCase() === name.toLowerCase(); });
+    if (exists) { alert("এই নামটি আগেই যোগ করা হয়েছে।"); return; }
+    state.students.push({ id: "s" + Date.now() + Math.floor(Math.random() * 1000), name: name });
+    save();
+    render();
+  }
+
+  function removeStudent(id) {
+    var s = state.students.filter(function (x) { return x.id === id; })[0];
+    if (!s || !confirm(s.name + " কে তালিকা ও সব রেকর্ড থেকে মুছবেন?")) return;
+    state.students = state.students.filter(function (x) { return x.id !== id; });
+    Object.keys(state.records).forEach(function (d) {
+      delete state.records[d][id];
+      cleanup(d);
+    });
+    save();
+    render();
+  }
+
+  function markAll(status) {
+    var rec = dayRecord(currentDate());
+    state.students.forEach(function (s) { rec[s.id] = status; });
+    save();
+    render();
+  }
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function renderStats() {
+    var rec = state.records[currentDate()] || {};
+    var p = 0, a = 0;
+    state.students.forEach(function (s) {
+      if (rec[s.id] === "P") p++;
+      else if (rec[s.id] === "A") a++;
+    });
+    var total = state.students.length;
+    $("totalCount").textContent = toBn(total);
+    $("presentCount").textContent = toBn(p);
+    $("absentCount").textContent = toBn(a);
+    $("pendingCount").textContent = toBn(total - p - a);
+  }
+
+  function renderList() {
+    var list = $("list");
+    list.textContent = "";
+    var date = currentDate();
+    var rec = state.records[date] || {};
+    $("listTitle").textContent = (date === today() ? "আজকের হাজিরা · " : "হাজিরা · ") + formatDate(date);
+    $("emptyMsg").hidden = state.students.length > 0;
+
+    state.students.forEach(function (s) {
+      var st = rec[s.id] || "";
+      var li = el("li", "item " + st);
+      li.appendChild(el("span", "name", s.name));
+
+      var btns = el("div", "btns");
+      var pb = el("button", "mark p" + (st === "P" ? " on" : ""), "উপস্থিত");
+      pb.type = "button";
+      pb.setAttribute("aria-pressed", st === "P");
+      pb.onclick = function () { setStatus(s.id, "P"); };
+      var ab = el("button", "mark a" + (st === "A" ? " on" : ""), "অনুপস্থিত");
+      ab.type = "button";
+      ab.setAttribute("aria-pressed", st === "A");
+      ab.onclick = function () { setStatus(s.id, "A"); };
+      btns.appendChild(pb);
+      btns.appendChild(ab);
+      li.appendChild(btns);
+
+      var del = el("button", "del", "✕");
+      del.type = "button";
+      del.title = "মুছুন";
+      del.setAttribute("aria-label", s.name + " মুছুন");
+      del.onclick = function () { removeStudent(s.id); };
+      li.appendChild(del);
+
+      list.appendChild(li);
+    });
+  }
+
+  function renderRecords() {
+    var body = $("recordBody");
+    body.textContent = "";
+    $("recordEmpty").hidden = state.students.length > 0;
+
+    state.students.forEach(function (s) {
+      var p = 0, a = 0;
+      Object.keys(state.records).forEach(function (d) {
+        if (state.records[d][s.id] === "P") p++;
+        else if (state.records[d][s.id] === "A") a++;
+      });
+      var tr = el("tr");
+      tr.appendChild(el("td", "", s.name));
+      tr.appendChild(el("td", "p", toBn(p)));
+      tr.appendChild(el("td", "a", toBn(a)));
+      var rate = p + a ? Math.round((p / (p + a)) * 100) + "%" : "—";
+      tr.appendChild(el("td", "", rate === "—" ? rate : toBn(rate)));
+      body.appendChild(tr);
+    });
+
+    var chips = $("dateChips");
+    chips.textContent = "";
+    var dates = Object.keys(state.records).sort().reverse();
+    if (!dates.length) {
+      chips.appendChild(el("span", "empty", "এখনও কোনো হাজিরা সংরক্ষিত হয়নি।"));
+    }
+    dates.forEach(function (d) {
+      var c = el("button", "chip" + (d === currentDate() ? " active" : ""), formatDate(d).split(",")[0]);
+      c.type = "button";
+      c.title = d;
+      c.onclick = function () { dateInput.value = d; render(); };
+      chips.appendChild(c);
+    });
+  }
+
+  function render() {
+    renderStats();
+    renderList();
+    renderRecords();
+  }
+
+  $("addForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    addStudent(nameInput.value);
+    nameInput.value = "";
+    nameInput.focus();
+  });
+  dateInput.addEventListener("change", function () {
+    if (!dateInput.value) dateInput.value = today();
+    render();
+  });
+  $("allPresent").onclick = function () { if (state.students.length) markAll("P"); };
+  $("allAbsent").onclick = function () { if (state.students.length) markAll("A"); };
+  $("clearAll").onclick = function () {
+    if (!confirm("সব নাম ও রেকর্ড মুছে ফেলবেন? এটি ফেরানো যাবে না.")) return;
+    state = { students: [], records: {} };
+    save();
+    render();
+  };
+
+  load();
+  dateInput.value = today();
+  render();
+})();
+</script>
+</body>
+</html>
